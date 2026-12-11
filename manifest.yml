@@ -1,0 +1,191 @@
+modules:
+  global:ui:
+    - key: global-ui
+      resource: main
+      render: native
+      resolver:
+        function: resolver
+      title: Global App
+      icon: resource:icons;icon.svg
+  jira:issuePanel:
+    - key: jira-issue-panel
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver-2
+      render: native
+      title: Context Brief
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # The agent uses the same actions exposed by MCP, without separate handlers.
+  rovo:agent:
+    - key: context-brief-agent
+      name: Context Brief
+      description: Understand any issue in 60 seconds with its context, related work, owners and Confluence pages.
+      prompt: |
+        Answer questions about a Jira issue only using results from the four
+        configured actions. Ask for the issue key if it is missing. Call the
+        relevant actions; use get-issue-brief to obtain the issue URL when needed.
+        Cite each factual claim with its Jira issue or Confluence page URL returned
+        by an action. If no source URL is returned, omit the claim and say why.
+        If data is not found, say so; if a source failed or is unavailable, say
+        that instead of treating it as empty. Report relevant warnings. Never
+        invent facts or links, offer opinions, or present unverified decisions as
+        confirmed. Distinguish issue-key mentions and heuristic matches from
+        verified links and decisions.
+      actions:
+        - get-issue-brief
+        - list-related-issues
+        - find-owner
+        - search-confluence-spec
+  # Rovo MCP exposes existing Forge actions as tools; each action points to a
+  # backend function and declares the inputs that the Rovo client can supply.
+  rovo:mcp:
+    - key: context-brief-mcp
+      name: Context Brief
+      tools:
+        - get-issue-brief
+        - list-related-issues
+        - find-owner
+        - search-confluence-spec
+  action:
+    - key: get-issue-brief
+      name: Get issue brief
+      description: Understand an issue in 60 seconds with its status, priority, due date, assignee, Confluence pages and possible recent decisions.
+      actionVerb: GET
+      function: mcp-brief
+      inputs:
+        issueKey:
+          title: Issue key
+          description: The Jira issue key, such as PROJECT-123.
+          type: string
+          required: true
+        orgId:
+          title: Organization ID
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+        contextToken:
+          title: Context token
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+    - key: list-related-issues
+      name: List related issues
+      description: Understand an issue in 60 seconds by finding linked, sibling and recently updated project issues.
+      actionVerb: GET
+      function: mcp-related
+      inputs:
+        issueKey:
+          title: Issue key
+          description: The Jira issue key, such as PROJECT-123.
+          type: string
+          required: true
+        limit:
+          title: Maximum results
+          description: Maximum number of issues from 1 to 50; defaults to 10.
+          type: integer
+          required: false
+        orgId:
+          title: Organization ID
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+        contextToken:
+          title: Context token
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+    - key: find-owner
+      name: Find issue owner
+      description: Understand an issue in 60 seconds by finding its assignee and related issues assigned to the same person.
+      actionVerb: GET
+      function: mcp-owner
+      inputs:
+        issueKey:
+          title: Issue key
+          description: The Jira issue key, such as PROJECT-123.
+          type: string
+          required: true
+        orgId:
+          title: Organization ID
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+        contextToken:
+          title: Context token
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+    - key: search-confluence-spec
+      name: Search Confluence specs
+      description: Understand an issue in 60 seconds by searching Confluence pages, optionally narrowing the search to an issue key.
+      actionVerb: GET
+      function: mcp-spec
+      inputs:
+        query:
+          title: Search text
+          description: Free text to search for in Confluence pages.
+          type: string
+          required: true
+        issueKey:
+          title: Issue key
+          description: Optional Jira issue key to narrow the search.
+          type: string
+          required: false
+        orgId:
+          title: Organization ID
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+        contextToken:
+          title: Context token
+          description: Optional Rovo metadata; ignored by this action.
+          type: string
+          required: false
+  function:
+    - key: resolver
+      handler: global-ui.handler
+    - key: resolver-2
+      handler: jira-issue-panel.handler
+    - key: mcp-brief
+      handler: mcp.getIssueBrief
+    - key: mcp-related
+      handler: mcp.listRelatedIssues
+    - key: mcp-owner
+      handler: mcp.findOwner
+    - key: mcp-spec
+      handler: mcp.searchConfluenceSpec
+resources:
+  - key: main
+    path: src/frontend/main/global-ui.jsx
+  - key: icons
+    path: icons
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-issue-panel.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - search:confluence
+    - read:graph:project:jira
+    - read:graph:issue:jira
+    - read:graph:user:atlassian
+app:
+  rovo:
+    tag: brief
+    description: Understand any issue in 60 seconds with its context, related work, owners and Confluence pages.
+    keywords:
+      - jira
+      - confluence
+      - context
+      - issue
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  id: ari:cloud:ecosystem::app/1096bc63-e56e-4b93-9051-84ad81a30559

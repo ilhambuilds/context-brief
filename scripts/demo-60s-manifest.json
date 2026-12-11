@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "origin": "https://one-atlas-vjxe.atlassian.net",
+  "projectKey": "DEMO60",
+  "spaceKey": "DEMO60",
+  "spaceId": "3571715",
+  "issues": [
+    {
+      "id": "66420",
+      "key": "DEMO60-1",
+      "summary": "[Context Brief 60s demo] Map the onboarding journey"
+    },
+    {
+      "id": "66421",
+      "key": "DEMO60-2",
+      "summary": "[Context Brief 60s demo] Design the setup checklist"
+    },
+    {
+      "id": "66422",
+      "key": "DEMO60-3",
+      "summary": "[Context Brief 60s demo] Implement the welcome experience"
+    }
+  ],
+  "page": {
+    "id": "3801089",
+    "title": "[Context Brief 60s demo] Customer onboarding spec"
+  },
+  "comments": [
+    0,
+    1,
+    2
+  ],
+  "remoteLinks": [
+    0,
+    1,
+    2
+  ],
+  "links": [
+    0,
+    1
+  ],
+  "pending": null,
+  "complete": true,
+  "phase": "seed"
+}
